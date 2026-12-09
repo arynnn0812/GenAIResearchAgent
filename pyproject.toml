@@ -1,0 +1,29 @@
+[project]
+name = "genai-research-agent"
+version = "0.1.0"
+description = "Agentic RAG research assistant: LangGraph + Gemini + Qdrant + PostgreSQL + MCP"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.166.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "qdrant-client>=1.20.0",
+    "sqlalchemy>=2.1.10",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+    "integration: needs Postgres and Qdrant running (docker compose up -d)",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
