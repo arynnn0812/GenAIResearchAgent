@@ -35,3 +35,15 @@ uv run pytest --cov=app             # with coverage
 |---|---|---|---|---|---|
 | 2026-12-09 | 0 | 10 | 0 | 3 | No `.env`, Docker down: integration tests skipped as designed |
 | 2026-12-09 | 0 | 13 | 0 | 0 | Docker up; coverage 96% (lifespan lines run only under a real server, which was checked manually) |
+| 2026-12-10 | 1 | 66 | 0 | 0 | Default run (63 unit + 3 integration), 2.7 s |
+| 2026-12-10 | 1 | 6 | 0 | 0 | `-m slow`, real BGE model, ~20 s. All 72 together: coverage 97% |
+
+### Slow tests
+Tests in `tests/slow/` load the real BGE model and are **excluded by default**
+(`addopts = -m 'not slow'`). Run them with `uv run pytest -m slow`. The first
+run downloads the model (~440 MB).
+
+### Manual check
+`uv run python -m scripts.inspect_chunks <file.pdf> [--strategy fixed] [--show N]`
+prints chunk statistics and text. Reading real chunks found two bugs that the
+synthetic tests had missed (see DEVELOPMENT_LOG, 2026-12-10).

@@ -8,6 +8,11 @@
 | Docker Desktop | 29+ | `docker info` must work (the app must be **running**) |
 | Git | any | `git --version` |
 
+> **Don't keep this project in an iCloud/Dropbox/OneDrive-synced folder**
+> (on macOS that includes Desktop and Documents when "Desktop & Documents
+> Folders" sync is on). With "Optimize Mac Storage", files get offloaded and
+> Python hangs reading them. Use e.g. `~/Projects`, and back up with git.
+
 ## Steps
 ```bash
 # 1. Secrets
@@ -30,6 +35,14 @@ Check:
 - http://localhost:8000/docs → interactive API docs
 - http://localhost:6333/dashboard → Qdrant dashboard
 
+## Embedding model
+The first run of anything that embeds text (e.g. `uv run pytest -m slow`)
+downloads `BAAI/bge-base-en-v1.5` (~440 MB) to `~/.cache/huggingface`. After
+that, you can stop the update check on every load:
+```bash
+export HF_HUB_OFFLINE=1
+```
+
 ## Troubleshooting
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -40,3 +53,5 @@ Check:
 | `research_agent_test` database missing | Same reason: init scripts only run on a fresh volume | `docker compose down -v && docker compose up -d` |
 | Port 5432 already in use | A local Postgres is running | Stop it, or change the left side of `"5432:5432"` and `DATABASE_URL` |
 | `ValidationError ... database_url Field required` | `DATABASE_URL` missing from `.env` | Add it (see `.env.example`) |
+| Tests or imports hang with no output | Project inside an iCloud-synced folder; files offloaded (`ls -lO` shows `dataless`) | Move the project out of the synced folder, `rm -rf .venv && uv sync` |
+| Model download seems stuck | Large file, slow network | `uv run python -c "from huggingface_hub import snapshot_download as s; s('BAAI/bge-base-en-v1.5')"` shows progress |

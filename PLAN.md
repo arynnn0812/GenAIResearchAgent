@@ -297,7 +297,7 @@ bullets with real numbers (test count, RAGAS scores) as they come in.
 ## Progress checklist
 
 - [x] Phase 0 — Setup *(done 2026-12-09: 13 tests passing)*
-- [ ] Phase 1 — PyMuPDF + semantic chunking
+- [x] Phase 1 — PyMuPDF + semantic chunking *(done 2026-12-10: 66 + 6 slow tests passing)*
 - [ ] Phase 2 — BGE embeddings + Qdrant
 - [ ] Phase 3 — Retrieval + BGE reranker
 - [ ] Phase 4 — Gemini grounded RAG baseline

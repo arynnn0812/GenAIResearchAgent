@@ -81,3 +81,49 @@ database's own logs. Fix the cause, and confirm readiness goes back to 200.
 Treat the secrets as leaked: rotate the passwords and keys first. Then remove the
 file from the repo and from git history, and make sure `.gitignore` covers it.
 Deleting it in a new commit is not enough, because it stays in history.
+
+---
+
+## Phase 1 — Parsing and chunking
+
+**Q: Why PyMuPDF instead of pypdf?**
+It's much faster (C library) and gives text *blocks* with positions. I use
+those to keep paragraph boundaries and to detect running headers and footers
+at the top and bottom of pages.
+
+**Q: What is semantic chunking and why use it?**
+Instead of cutting every N tokens, I embed each sentence and cut where the
+similarity between neighbouring sentences drops sharply, i.e. where the topic
+changes. The cut-off is a percentile of that document's own distances, so it
+adapts to each document. Chunks then hold one idea each, which should make
+retrieval more precise. I verify that claim with a fixed-size baseline in the
+RAGAS evaluation instead of assuming it.
+
+**Q: How do you keep chunks within the embedding model's limit?**
+BGE truncates input after 512 tokens without any error. I count tokens with
+the model's own tokenizer and cap chunks at 400. Oversized groups are split
+recursively at their biggest internal topic shift, and one giant "sentence"
+(like a table) is split into word windows.
+
+**Q: Why normalise embeddings?**
+After L2-normalisation every vector has length 1, so cosine similarity equals
+the dot product. That's cheaper, and it's what Qdrant's cosine distance expects.
+
+**Q: Tell me about a bug you found.**
+Two from testing on a real PDF, which unit tests had missed:
+1. My parser joined every line-break hyphen, which turned "vector-search" into "vectorsearch". I changed it to use the document's own vocabulary as evidence (is the hyphenated or joined form used elsewhere? are both halves real words?) and added a rule for hyphen chains like "retrieve-then-generate".
+2. Sentences that crossed a page break were cut in two, because I split each page separately. Now an unfinished sentence is rejoined when the next page starts in lowercase.
+
+**Q: How do you test code that depends on a 440 MB model?**
+The chunker depends on an `Embedder` protocol, not on BGE directly. Unit tests
+use a fake whose vectors come from topic keywords, so I know exactly where the
+cuts should be. A separate set of tests marked `slow` loads the real model to
+check its dimension, normalisation, similarity behaviour and token counts.
+
+## Scenario
+**"Your test suite hangs with no output. What do you do?"**
+Check whether the process is using CPU (an infinite loop) or sleeping (waiting
+on I/O or a lock). Then take a stack sample (`py-spy dump` or macOS `sample`)
+and check open files with `lsof`. In my case it was blocked reading a file that
+iCloud had offloaded from the synced Desktop folder. I moved the project out of
+the synced folder.

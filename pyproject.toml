@@ -6,9 +6,12 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.166.0",
+    "numpy>=2.5.5",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
+    "pymupdf>=2.2",
     "qdrant-client>=1.20.0",
+    "sentence-transformers>=6.3.0",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.56.0",
 ]
@@ -16,9 +19,14 @@ dependencies = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra"
+addopts = "-ra -m 'not slow'"
+filterwarnings = [
+    # Emitted by PyMuPDF's SWIG-generated C bindings at import; not our code.
+    "ignore:builtin type (SwigPyPacked|SwigPyObject|swigvarlink) has no __module__ attribute:DeprecationWarning",
+]
 markers = [
     "integration: needs Postgres and Qdrant running (docker compose up -d)",
+    "slow: loads the real BGE model (~440 MB); skipped by default, run with: pytest -m slow",
 ]
 
 [dependency-groups]

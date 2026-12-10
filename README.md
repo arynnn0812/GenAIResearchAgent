@@ -8,8 +8,9 @@ search), and citing every source.
 **Stack:** Python · FastAPI · LangGraph · Google Gemini · Qdrant · BAAI BGE
 embeddings + reranker · PostgreSQL + SQLAlchemy · MCP · RAGAS · Docker · Pytest
 
-> **Status: in progress.** Phase 0 of 13 is complete (project skeleton, config,
-> health checks, Postgres + Qdrant in Docker, tests). See [PLAN.md](PLAN.md).
+> **Status: in progress.** Phases 0–1 of 13 are complete: project skeleton,
+> health checks, Postgres + Qdrant in Docker, PDF parsing and semantic chunking
+> with BGE embeddings. See [PLAN.md](PLAN.md).
 
 ## Quick start
 ```bash
@@ -23,7 +24,13 @@ Full instructions: [docs/SETUP.md](docs/SETUP.md).
 
 ## Tests
 ```bash
-uv run pytest            # 13 tests (integration tests skip if Docker is down)
+uv run pytest            # 66 tests (integration tests skip if Docker is down)
+uv run pytest -m slow    # 6 tests with the real BGE model (~440 MB download once)
+```
+
+## Try the chunker
+```bash
+uv run python -m scripts.inspect_chunks path/to/paper.pdf --show 5
 ```
 
 ## Documentation

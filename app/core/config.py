@@ -41,6 +41,25 @@ class Settings(BaseSettings):
     qdrant_url: AnyHttpUrl = AnyHttpUrl("http://localhost:6333")
     qdrant_api_key: str | None = None  # only needed for Qdrant Cloud
 
+    # --- Ingestion ---
+    max_pdf_pages: int = Field(500, gt=0)
+
+    # --- Embeddings (local, via sentence-transformers) ---
+    embedding_model: str = "BAAI/bge-base-en-v1.5"  # 768-dim
+    embedding_batch_size: int = Field(32, gt=0)
+    embedding_device: str | None = None  # None = auto (Apple GPU "mps", CUDA, or CPU)
+
+    # --- Semantic chunking ---
+    # BGE reads at most 512 tokens; stay well under so nothing is truncated.
+    chunk_max_tokens: int = Field(400, gt=0, le=512)
+    chunk_min_tokens: int = Field(60, ge=0)
+    # Start a new chunk where the topic shift between neighbouring sentences is
+    # in the top (100 - percentile)% of all shifts in the document.
+    chunk_breakpoint_percentile: float = Field(90.0, gt=0, lt=100)
+    # Sentences embedded together with this many neighbours on each side, to
+    # smooth out noise from very short sentences.
+    chunk_buffer_size: int = Field(1, ge=0)
+
     # --- Timeouts for dependency checks (seconds) ---
     dependency_timeout_seconds: int = 3
 
